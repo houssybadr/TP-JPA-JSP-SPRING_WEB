@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Produits</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f5f5f5;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            color: white;
+        }
+        .btn-primary { background-color: #4CAF50; }
+        .btn-danger { background-color: #f44336; }
+        .btn-info { background-color: #2196F3; }
+        .btn-warning { background-color: #ff9800; }
+        .btn:hover { opacity: 0.85; }
+        .alert {
+            padding: 12px 20px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .alert-success { background-color: #dff0d8; color: #3c763d; }
+        .alert-warning { background-color: #fcf8e3; color: #8a6d3b; }
+        .edit-form { display: inline; }
+    </style>
+</head>
+<body>
+
+    <h1>Gestion des Produits</h1>
+
+    <div th:if="${savedProduct}" class="alert alert-success">
+        Produit "<span th:text="${savedProduct.name}"></span>" enregistré avec succès (ID: <span th:text="${savedProduct.id}"></span>)
+    </div>
+
+    <div th:if="${productFound != null}">
+        <div th:if="${productFound}" class="form-container">
+            <h2>Détail du Produit</h2>
+            <p><strong>ID :</strong> <span th:text="${product.id}"></span></p>
+            <p><strong>Nom :</strong> <span th:text="${product.name}"></span></p>
+            <p><strong>Description :</strong> <span th:text="${product.description}"></span></p>
+            <p><strong>Prix :</strong> <span th:text="${product.price}"></span> DH</p>
+
+            <h3>Modifier ce produit</h3>
+            <form th:action="@{/app/v1/product/management/update/{id}(id=${product.id})}" method="post">
+                <label>Nom</label>
+                <input type="text" name="name" th:value="${product.name}" required/>
+                <label>Description</label>
+                <input type="text" name="description" th:value="${product.description}"/>
+                <label>Prix</label>
+                <input type="number" name="price" th:value="${product.price}" required/>
+                <br/><br/>
+                <button type="submit" class="btn btn-warning">Modifier</button>
+            </form>
+        </div>
+        <div th:if="${!productFound}" class="alert alert-warning">
+            Produit non trouvé.
+        </div>
+        <br/>
+        <a th:href="@{/app/v1/product/management/}" class="btn btn-info">Retour à la liste</a>
+    </div>
+
+    <div th:if="${products != null}">
+        <h2>Liste des Produits</h2>
+
+        <!-- Barre de recherche -->
+        <div class="form-container">
+            <form th:action="@{/app/v1/product/management/}" method="get" style="display:flex; gap:10px; align-items:end;">
+                <div style="flex:1;">
+                    <label>Rechercher par nom</label>
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Entrez un nom de produit..."/>
+                </div>
+                <button type="submit" class="btn btn-info">Rechercher</button>
+                <a th:href="@{/app/v1/product/management/}" class="btn btn-warning">Réinitialiser</a>
+            </form>
+        </div>
+
+        <p th:if="${keyword}" class="alert alert-success">
+            Résultats pour "<span th:text="${keyword}"></span>" : <span th:text="${products.size()}"></span> produit(s) trouvé(s)
+        </p>
+
+        <table th:if="${!products.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th>Prix</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${products}">
+                    <td th:text="${p.id}"></td>
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${p.description}"></td>
+                    <td th:text="${p.price}"></td>
+                    <td>
+                        <a th:href="@{/app/v1/product/management/{id}(id=${p.id})}" class="btn btn-info">Voir</a>
+                        <form th:action="@{/app/v1/product/management/delete/{id}(id=${p.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Supprimer ce produit ?');">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${products.isEmpty()}">Aucun produit trouvé.</p>
+
+        <div class="form-container">
+            <h2>Ajouter un Produit</h2>
+            <form th:action="@{/app/v1/product/management/}" method="post">
+                <label>Nom</label>
+                <input type="text" name="name" required/>
+                <label>Description</label>
+                <input type="text" name="description"/>
+                <label>Prix</label>
+                <input type="number" name="price" required/>
+                <br/><br/>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
